@@ -87,7 +87,7 @@ class SimROS2RobotManager:
         for i in range(self.DOF):
             self.q[i] = self.sim.getJointPosition(self.joint_handles[i])
             self.q_dot[i] = self.sim.getJointVelocity(self.joint_handles[i])
-            self.q_force[i] = self.sim.getJointForce(self.joint_handles[i])
+            self.q_force[i] = -self.sim.getJointForce(self.joint_handles[i])
 
             cyclic, interval = self.sim.getJointInterval(self.joint_handles[i])
             if cyclic:
