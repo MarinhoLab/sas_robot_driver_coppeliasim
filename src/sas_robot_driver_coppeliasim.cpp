@@ -110,8 +110,7 @@ void RobotDriverCoppeliaSim::disconnect()
 /**
  * @brief Returns joint position limits.
  *
- * Joint limits are queried from the simulator when available.
- * For cyclic joints, limits are set to the representable float range.
+ * They are the same for every joint: one turn in each direction. The limits in the simulator are not read.
  *
  * @return Tuple of (min, max) joint position vectors in radians.
  */

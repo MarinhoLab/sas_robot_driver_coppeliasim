@@ -27,7 +27,7 @@ docker compose -f compose_comm_test.yml up
 ```console
 xhost +
 cd .devcontainer
-docker compose -f compose_view.yml build --pull
-docker compose -f compose_view.yml up
+docker compose -f compose.yml build --pull
+docker compose -f compose.yml up
 ```
 

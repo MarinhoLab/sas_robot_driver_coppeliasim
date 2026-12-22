@@ -22,8 +22,8 @@
 
 | Parameter | Type | Mandatory / Optional | Default | Purpose |
 |---|---|---|---|---|
-| `joint_limits_min` | array of doubles (degrees) | **Mandatory** | none — must be provided | Minimum joint limits; converted from deg → rad internally |
-| `joint_limits_max` | array of doubles (degrees) | **Mandatory** | none — must be provided | Maximum joint limits; converted from deg → rad internally |
+| `joint_limits_min` | array of doubles (degrees) | **Mandatory** | none — must be provided | Minimum joint limits. **Not used yet:** the node reports ±360° for every joint |
+| `joint_limits_max` | array of doubles (degrees) | **Mandatory** | none — must be provided | Maximum joint limits. **Not used yet:** the node reports ±360° for every joint |
 | `robot_joint_names` | array of strings | **Mandatory** | none — must be provided | Names of the robot joints to control |
 | `thread_sampling_time_sec` | double | **Mandatory** | none — must be provided | Sampling period of the robot control-loop thread (e.g. `0.002` s = 500 Hz) |
 | `ip` | string | Optional | `127.0.0.1` | CoppeliaSim (ZMQ) IP address |
