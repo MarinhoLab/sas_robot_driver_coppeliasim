@@ -13,7 +13,7 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix # x server related
       - ~/.Xauthority:/root/.Xauthority # x server related
     command: /bin/bash -c "
-      sudo apt-get update && sudo apt-get upgrade -y
+      sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y
       && cd /root/sas_tutorial_workspace/src/
       && colcon build --packages-select sas_robot_driver_coppeliasim
       && source install/setup.bash
