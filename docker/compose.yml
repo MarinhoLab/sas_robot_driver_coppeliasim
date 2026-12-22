@@ -7,4 +7,6 @@ services:
       cd /root/sas_robot_driver_coppeliasim_devel/src/
       && ls .
       && colcon build
-      && source install/setup.bash"
+      && source install/setup.bash
+      && colcon test
+      && colcon test-result --verbose"
