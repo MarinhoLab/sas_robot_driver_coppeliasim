@@ -89,13 +89,14 @@ class SimROS2RobotManager:
             self.q_dot[i] = self.sim.getJointVelocity(self.joint_handles[i])
             self.q_force[i] = -self.sim.getJointForce(self.joint_handles[i])
 
+            # The interval has the minimum and the range
             cyclic, interval = self.sim.getJointInterval(self.joint_handles[i])
             if cyclic:
                 self.q_min[i] = -sys.float_info.max
                 self.q_max[i] = sys.float_info.max
             else:
                 self.q_min[i] = interval[0]
-                self.q_max[i] = interval[1]
+                self.q_max[i] = interval[0] + interval[1]
 
         self.rds.send_joint_states(
             self.q,
