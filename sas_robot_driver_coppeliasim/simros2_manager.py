@@ -64,11 +64,14 @@ class SimROS2Manager:
             self.node.actuation_update()
 
     def sys_call_sensing(self):
-        """Runs the sensing update step and spins both nodes once."""
+        """Runs the sensing update step and handles the messages that both nodes received."""
         if self.node is not None:
             self.node.sensing_update()
             try:
-                rclpy.spin_once(self.node, timeout_sec=0.0)
+                # Each call handles the message of one subscription. After the last one, rclpy needs another call that
+                # does nothing. Without it, that would be the first call of the next step.
+                for _ in range(len(list(self.node.subscriptions)) + 1):
+                    rclpy.spin_once(self.node, timeout_sec=0.0)
                 rclcpp_spin_some(self.rclcpp_node)
             except (KeyboardInterrupt, ExternalShutdownException):
                 pass

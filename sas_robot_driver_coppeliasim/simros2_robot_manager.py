@@ -42,7 +42,9 @@ class SimROS2RobotManager:
         """
         Either ``robot_base_handle`` or ``joint_names`` must be provided, but not both.
 
-        :param topic_prefix: ROS 2 topic prefix for this robot's driver server.
+        :param topic_prefix: ROS 2 topic prefix for this robot's driver server. For instance, the alias of the robot.
+                             Brackets are replaced with underscores, because topics can't have them. Aliases have
+                             them when there are more robots with the same name.
         :param rclcpp_node: C++ rclcpp node used by the RobotDriverServer.
         :param sim: CoppeliaSim simulation object provided by the simulator.
         :param robot_base_handle: CoppeliaSim handle of the robot base object.
@@ -55,7 +57,7 @@ class SimROS2RobotManager:
             raise Exception('You cannot specify a robot_base_handle or joint_names at the same time.')
 
         self.robot_base_handle = robot_base_handle
-        self.topic_prefix = topic_prefix
+        self.topic_prefix = topic_prefix.replace("[", "_").replace("]", "_")
         self.rclcpp_node = rclcpp_node
         self.sim = sim
 
@@ -139,7 +141,7 @@ class SimROS2RobotManager:
         """Switches the dynamically enabled joints between position, velocity, and force control."""
         if self._dynamic_control_mode == self.sim.jointdynctrl_force and mode != self.sim.jointdynctrl_force:
             # In force control, setJointTargetForce overwrites the maximum joint forces. Restore them.
-            for handle, max_force in zip(self.joint_handles, self._max_joint_forces):
+            for handle, max_force in zip(self.joint_handles, self._max_joint_forces, strict=True):
                 self.sim.setJointTargetForce(handle, max_force)
         if mode == self._dynamic_control_mode:
             return
