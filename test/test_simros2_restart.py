@@ -22,6 +22,7 @@ ROS can't start again while the process still has a C++ node of the previous tim
 import time
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
@@ -59,8 +60,12 @@ def test_simulation_can_be_restarted():
     rclpy.init()
     listener = Node("test_simros2_restart_listener")
     positions = []
+
+    def store_position(msg: JointState):
+        positions.append(msg.position[0])
+
     listener.create_subscription(JointState, "/sas_robot_driver_coppeliasim/Robot/get/joint_states",
-                                 lambda msg: positions.append(msg.position[0]), 1)
+                                 store_position, 1)
 
     for position in (1.0, 2.0, 3.0):
         sim = FakeSim(position)
@@ -70,15 +75,17 @@ def test_simulation_can_be_restarted():
         assert node is not None
         manager.sys_call_init()
         assert manager.node is node, "A second call should do nothing"
-        del node
-
-        manager.node.add_robot_manager(SimROS2RobotManager(
+        node.add_robot_manager(SimROS2RobotManager(
             topic_prefix="/Robot", rclcpp_node=manager.rclcpp_node, sim=sim, robot_base_handle=0))
+        del node
         deadline = time.monotonic() + 15.0
         while position not in positions and time.monotonic() < deadline:
             manager.sys_call_actuation()
             manager.sys_call_sensing()
-            rclpy.spin_once(listener, timeout_sec=0.01)
+            try:
+                rclpy.spin_once(listener, timeout_sec=0.01)
+            except (KeyboardInterrupt, ExternalShutdownException):
+                pass
         assert positions[-1:] == [position]
 
         manager.sys_call_cleanup()
