@@ -78,7 +78,7 @@ The example scripts run with `ros2 run sas_robot_driver_coppeliasim <script>` an
 | Script | Parameter | Default | Purpose |
 |---|---|---|---|
 | `joint_interface_example.py` | `robot_topic_name` | `sas_robot_driver_coppeliasim/UR5` | Topic prefix of the robot to move |
-| `object_interface_example.py` | `object_topic_name` | `sas_robot_driver_coppeliasim/ReferenceFrame` | Topic prefix of the object to move |
+| `object_interface_example.py` | `object_topic_name` | `sas_robot_driver_coppeliasim/object/ReferenceFrame` | Topic prefix of the object to move |
 
 ### Adding capabilities to your own scenes
 
@@ -93,6 +93,10 @@ Use the following convenience scripts for the most common functionalities.
 | `.devcontainer/sas_robot_script.py`  | Add as immediate child to the root of a serial-link robot to create a `sas::RobotDriverServer` for it. |
 
 Unusual use cases can be covered by the classes in the Python module `sas_robot_driver_coppeliasim`.
+
+`test/check_scene.sh` runs a scene without a window, and checks that the robot and the objects publish and move. The
+workflow `check-scenes.yml` does this for the sample scene and for the scenes of `sas_ur_control_template` and
+`sas_kuka_control_template`. Start it by hand after changing one of them.
 
 ### Joint position and velocity control
 

@@ -1,0 +1,55 @@
+name: Check the CoppeliaSim scenes
+
+# Runs the sample scene and the scenes of the two templates in CoppeliaSim, and moves the robots and the objects.
+# CoppeliaSim's image is large, so this only runs when it is started by hand or when the check changes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/check-scenes.yml
+      - docker_sample/*.ttt
+      - test/check_scene.*
+
+jobs:
+  check_scenes:
+    runs-on: ubuntu-latest # CoppeliaSim's image only works on amd64
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          repository: MarinhoLab/sas_ur_control_template
+          path: ur
+
+      - uses: actions/checkout@v6
+        with:
+          repository: MarinhoLab/sas_kuka_control_template
+          path: kuka
+
+      # The demos also use the released version of this package
+      - name: Update the packages in CoppeliaSim's image
+        run: |
+          docker build -q -t scenes - << 'END'
+          FROM murilomarinho/coppeliasim:latest
+          RUN apt-get update && apt-get upgrade --with-new-pkgs -y
+          END
+
+      - name: Sample scene
+        run: >
+          docker run --rm -v "$PWD:/work:ro" scenes /work/test/check_scene.sh
+          /work/docker_sample/SampleCommunicationScene.ttt UR5 6 ReferenceFrame
+
+      - name: Scene of sas_ur_control_template
+        if: always()
+        run: >
+          docker run --rm -v "$PWD:/work:ro" scenes /work/test/check_scene.sh
+          /work/ur/scenes/UR3e_4100rev0_sas.ttt UR3e 6 x xd UR3e/UR3e_base
+
+      - name: Scene of sas_kuka_control_template
+        if: always()
+        run: >
+          docker run --rm -v "$PWD:/work:ro" scenes /work/test/check_scene.sh
+          /work/kuka/scenes/KUKAR820_4100rev0_sas.ttt
+          LBR_iiwa_14_R820 7 x xd LBR_iiwa_14_R820/LBR_iiwa_14_R820_base

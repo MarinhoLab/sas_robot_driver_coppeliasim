@@ -42,7 +42,7 @@ def main(args=None):
         rclcpp_init()
         node = rclcpp_Node("sas_robot_driver_coppeliasim_object_example_node_cpp")
 
-        rospy_node.declare_parameter('object_topic_name', 'sas_robot_driver_coppeliasim/ReferenceFrame')
+        rospy_node.declare_parameter('object_topic_name', 'sas_robot_driver_coppeliasim/object/ReferenceFrame')
         object_topic_name = rospy_node.get_parameter('object_topic_name').get_parameter_value().string_value
 
         clock = Clock(0.01)
