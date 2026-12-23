@@ -24,10 +24,6 @@ docker compose -f compose_comm_test.yml up
 
 # Testing with CoppeliaSim
 
-```console
-xhost +
-cd .devcontainer
-docker compose -f compose.yml build --pull
-docker compose -f compose.yml up
-```
+`docker_sample/` has a scene with the scripts of this folder, and the README of the repository shows how to run it.
+`test/check_scene.sh` runs a scene without a window and checks that its robots and objects publish and move.
 

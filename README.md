@@ -16,7 +16,7 @@
 |---|---|
 | **Executable** | `sas_robot_driver_coppeliasim_node` |
 | **ROS node name** | `myrobot_1` (set by the `name` launch argument of `robot_launch.py`) |
-| **Description** | Robot driver node for CoppeliaSim. Reads all parameters, instantiates `RobotDriverCoppeliaSim` (ZMQ interface to the simulated robot) and `RobotDriverROS` (runs the control loop). |
+| **Description** | Robot driver node for CoppeliaSim. Reads all parameters, instantiates `RobotDriverCoppeliaSim` (ZMQ interface to the simulated robot) and `RobotDriverROS` (runs the control loop). It supports only target joint positions, not velocities or forces. |
 
 #### Parameters
 
@@ -55,8 +55,6 @@ ros2 launch sas_robot_driver_coppeliasim robot_launch.py name:=myrobot_2 config_
 > It does not work in `arm64` even with `qemu`.
 
 https://github.com/user-attachments/assets/3d6222b8-e683-4039-ab72-d6a7ad08ba51
-
-![](./sas_rdcs_sample.mp4)
 
 Run the following.
 
