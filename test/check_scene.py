@@ -23,6 +23,7 @@ import time
 import numpy as np
 import rclpy
 from geometry_msgs.msg import PoseStamped
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
@@ -35,36 +36,42 @@ class SceneCheck(Node):
 
     def __init__(self, robot: str, objects: list[str]):
         super().__init__("check_scene")
-        self.q: np.ndarray | None = None
+        self.q = np.empty(0)
         self.poses: dict[str, PoseStamped] = {}
         self.create_subscription(JointState, f"{PREFIX}/{robot}/get/joint_states", self._joint_states, 1)
         self.q_publisher = self.create_publisher(
             Float64MultiArray, f"{PREFIX}/{robot}/set/target_joint_positions", 1)
         self.pose_publishers = {}
         for name in objects:
-            self.create_subscription(
-                PoseStamped, f"{PREFIX}/object/{name}/get/pose",
-                lambda msg, name=name: self.poses.update({name: msg}), 1)
+            self.create_subscription(PoseStamped, f"{PREFIX}/object/{name}/get/pose", self._pose_of(name), 1)
             self.pose_publishers[name] = self.create_publisher(PoseStamped, f"{PREFIX}/object/{name}/set/pose", 1)
 
     def _joint_states(self, msg: JointState):
         self.q = np.array(msg.position)
 
+    def _pose_of(self, name: str):
+        def callback(msg: PoseStamped):
+            self.poses[name] = msg
+        return callback
+
     def wait_for(self, what: str, condition, timeout: float, action=None):
         """Wait until condition() is true, and call action() in the meantime."""
         start = time.monotonic()
-        while not condition():
-            if time.monotonic() - start > timeout:
-                raise TimeoutError(f"{what}: not within {timeout:.0f} s")
-            if action is not None:
-                action()
-            rclpy.spin_once(self, timeout_sec=0.02)
-        print(f"{what}: after {time.monotonic() - start:.1f} s", flush=True)
+        try:
+            while not condition() and time.monotonic() - start < timeout:
+                if action is not None:
+                    action()
+                rclpy.spin_once(self, timeout_sec=0.02)
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+        if not condition():
+            raise TimeoutError(f"{what}: not after {time.monotonic() - start:.0f} s")
+        self.get_logger().info(f"{what}: after {time.monotonic() - start:.1f} s")
 
 
 def check(node: SceneCheck, robot: str, joints: int, objects: list[str]):
     """Raise an exception if the scene does not publish everything, or does not move."""
-    node.wait_for(f"{robot} publishes its joints", lambda: node.q is not None, 120)
+    node.wait_for(f"{robot} publishes its joints", lambda: len(node.q) > 0, 120)
     for name in objects:
         node.wait_for(f"{name} publishes its pose", lambda name=name: name in node.poses, 20)
     if len(node.q) != joints:
@@ -102,7 +109,8 @@ def main():
     except (TimeoutError, ValueError) as e:
         print(f"FAILED: {e}")
         print("Joint positions:", node.q)
-        print("Topics:", *sorted(name for name, _ in node.get_topic_names_and_types()), sep="\n  ")
+        if node.context.ok():
+            print("Topics:", *sorted(name for name, _ in node.get_topic_names_and_types()), sep="\n  ")
         return 1
     print("The scene works")
     return 0
