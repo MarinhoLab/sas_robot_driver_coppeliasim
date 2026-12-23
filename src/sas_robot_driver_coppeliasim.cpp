@@ -40,6 +40,21 @@ RobotDriverCoppeliaSim::RobotDriverCoppeliaSim(
     const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler)
     : RobotDriver(shutdown_signaler), configuration_(configuration)
 {
+    const auto dof = static_cast<Eigen::Index>(configuration_.robot_joint_names.size());
+    joint_limits_ = configuration_.joint_limits;
+    auto& [joint_positions_min, joint_positions_max] = joint_limits_;
+    if (joint_positions_min.size() == 0 && joint_positions_max.size() == 0)
+    {
+        joint_positions_max = Eigen::VectorXd::Constant(dof, 2 * pi);
+        joint_positions_min = -joint_positions_max;
+    }
+    if (joint_positions_min.size() != dof || joint_positions_max.size() != dof)
+        throw std::runtime_error("::The robot has " + std::to_string(dof) + " joints, but there are " +
+                                 std::to_string(joint_positions_min.size()) + " minimum and " +
+                                 std::to_string(joint_positions_max.size()) + " maximum joint limits.");
+    if ((joint_positions_min.array() > joint_positions_max.array()).any())
+        throw std::runtime_error("::A minimum joint limit is larger than its maximum.");
+
     csi_ = std::make_shared<DQ_CoppeliaSimInterfaceZMQ>();
 }
 
@@ -108,19 +123,14 @@ void RobotDriverCoppeliaSim::disconnect()
 }
 
 /**
- * @brief Returns joint position limits.
- *
- * They are the same for every joint: one turn in each direction. The limits in the simulator are not read.
+ * @brief Returns the joint position limits, by default those of the configuration. The limits in the simulator
+ * are not read.
  *
  * @return Tuple of (min, max) joint position vectors in radians.
  */
 std::tuple<Eigen::VectorXd, Eigen::VectorXd> RobotDriverCoppeliaSim::get_joint_limits()
 {
-    //TODO: Obtain the joint limits from the simulator. This does not seem to be trivial as of now.
-    int dof = get_joint_positions().size();
-    auto joint_positions_max = Eigen::VectorXd::Ones(dof) * 2 * pi;
-    auto joint_positions_min = -joint_positions_max;
-    return {joint_positions_min, joint_positions_max};
+    return joint_limits_;
 }
 
 }  // namespace sas

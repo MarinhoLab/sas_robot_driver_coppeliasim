@@ -22,8 +22,8 @@
 
 | Parameter | Type | Mandatory / Optional | Default | Purpose |
 |---|---|---|---|---|
-| `joint_limits_min` | array of doubles (degrees) | **Mandatory** | none — must be provided | Minimum joint limits. **Not used yet:** the node reports ±360° for every joint |
-| `joint_limits_max` | array of doubles (degrees) | **Mandatory** | none — must be provided | Maximum joint limits. **Not used yet:** the node reports ±360° for every joint |
+| `joint_limits_min` | array of doubles (degrees) | **Mandatory** | none — must be provided | Minimum joint limits, one for each joint. The node reports them to its clients. It does not read the limits in the scene |
+| `joint_limits_max` | array of doubles (degrees) | **Mandatory** | none — must be provided | Maximum joint limits, one for each joint |
 | `robot_joint_names` | array of strings | **Mandatory** | none — must be provided | Names of the robot joints to control |
 | `thread_sampling_time_sec` | double | **Mandatory** | none — must be provided | Sampling period of the robot control-loop thread (e.g. `0.002` s = 500 Hz) |
 | `ip` | string | Optional | `127.0.0.1` | CoppeliaSim (ZMQ) IP address |
@@ -71,6 +71,14 @@ chmod +x run_docker_sample.sh
 Notes
 - Remember to edit `COPPELIA_SIM_SCENE_FILE` in the compose file to be the correct scene file in the same directory.
 - Each robot is being controlled with the script `scripts/joint_interface_example.py`.
+
+The example scripts run with `ros2 run sas_robot_driver_coppeliasim <script>` and have one parameter each, e.g.
+`--ros-args -p robot_topic_name:=<name>`.
+
+| Script | Parameter | Default | Purpose |
+|---|---|---|---|
+| `joint_interface_example.py` | `robot_topic_name` | `sas_robot_driver_coppeliasim/UR5` | Topic prefix of the robot to move |
+| `object_interface_example.py` | `object_topic_name` | `sas_robot_driver_coppeliasim/ReferenceFrame` | Topic prefix of the object to move |
 
 ### Adding capabilities to your own scenes
 

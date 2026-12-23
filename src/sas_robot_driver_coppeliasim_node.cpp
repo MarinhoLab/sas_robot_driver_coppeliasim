@@ -72,8 +72,8 @@ int main(int argc, char** argv)
         std::vector<double> joint_limits_max;
         sas::get_ros_parameter(node, "joint_limits_min", joint_limits_min);
         sas::get_ros_parameter(node, "joint_limits_max", joint_limits_max);
-        // configuration.joint_limits = {deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_min)),
-        //                              deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_max))};
+        configuration.joint_limits = {DQ_robotics::deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_min)),
+                                      DQ_robotics::deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_max))};
 
         sas::get_ros_parameter(node, "robot_joint_names", configuration.robot_joint_names);
         sas::get_ros_optional_parameter(node, "ip", configuration.ip, std::string("127.0.0.1"));

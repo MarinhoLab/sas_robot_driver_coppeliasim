@@ -151,7 +151,13 @@ install(DIRECTORY
 #######################
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_joint_limits test/test_joint_limits.cpp TIMEOUT 60)
+  target_link_libraries(test_joint_limits ${PROJECT_NAME})
+  target_include_directories(test_joint_limits PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
   find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_node_parameters test/test_node_parameters.py TIMEOUT 120)
   ament_add_pytest_test(test_simros2 test/test_simros2.py TIMEOUT 120)
   ament_add_pytest_test(test_simros2_restart test/test_simros2_restart.py TIMEOUT 120)
 endif()

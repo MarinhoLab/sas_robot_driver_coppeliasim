@@ -5,7 +5,7 @@ myrobot_1:
     port: 23000
     timeout: 1000
     robot_joint_names: ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
-    # Joint limits, in degrees. The node needs them, but doesn't use them yet: it reports +-360 degrees for every joint
+    # Joint limits, in degrees, one for each joint
     joint_limits_min: [-360.0, -360.0, -360.0, -360.0, -360.0, -720.0]  # The last joint has no limit
     joint_limits_max: [360.0, 360.0, 360.0, 360.0, 360.0, 720.0]  # The last joint has no limit
     # RobotDriverROS control loop

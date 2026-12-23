@@ -31,6 +31,9 @@
 
 #include <atomic>
 #include <memory>
+#include <string>
+#include <tuple>
+#include <vector>
 
 #include <sas_core/sas_robot_driver.hpp>
 
@@ -48,6 +51,8 @@ struct RobotDriverCoppeliaSimConfiguration
     std::string ip;                              ///< CoppeliaSim IP address.
     int timeout = 1000;                          ///< Connection timeout in milliseconds.
     std::vector<std::string> robot_joint_names;  ///< Names of the joints to control.
+    /// Minimum and maximum joint positions in radians. If both are empty, one turn in each direction for every joint.
+    std::tuple<Eigen::VectorXd, Eigen::VectorXd> joint_limits;
 };
 
 /**
@@ -70,6 +75,8 @@ public:
      * @brief Constructs the driver.
      * @param configuration Driver configuration parameters.
      * @param shutdown_signaler Shared shutdown signaler, typically shared with the ROS wrapper.
+     * @throws std::runtime_error if the joint limits do not have one value for each joint, or if a minimum is larger
+     * than its maximum.
      */
     RobotDriverCoppeliaSim(const RobotDriverCoppeliaSimConfiguration& configuration,
                            const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler);
@@ -87,8 +94,9 @@ public:
     void set_target_joint_positions(const Eigen::VectorXd& desired_joint_positions_rad) override;
 
     /**
-     * @brief Returns joint position limits.
-     * @return Tuple of (min, max) joint position vectors.
+     * @brief Returns the joint position limits, by default those of the configuration. The limits in the simulator
+     * are not read.
+     * @return Tuple of (min, max) joint position vectors in radians.
      */
     std::tuple<Eigen::VectorXd, Eigen::VectorXd> get_joint_limits() override;
 
