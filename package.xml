@@ -14,8 +14,12 @@
   <depend>sas_common</depend>
   <depend>sas_robot_driver</depend>
   <depend>eigen</depend>
-  <!-- libzmq is needed by dqrobotics-interface-coppeliasim-zmq, which is
-       linked in CMakeLists.txt. -->
+  <!-- Linked in CMakeLists.txt. It comes from the DQ Robotics PPA. The key is
+       not in the stock rosdep index; the SmartArmStack release tooling maps it
+       to the real package (SmartArmStack/smart_arm_stack_ROS2,
+       jazzy/rosdep_sas_lgpl.yaml). -->
+  <depend>libdqrobotics-interface-coppeliasim-zmq</depend>
+  <!-- libzmq is needed by dqrobotics-interface-coppeliasim-zmq. -->
   <depend>libzmq3-dev</depend>
 
   <exec_depend>rclpy</exec_depend>
@@ -26,10 +30,8 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
 
-  <!-- dqrobotics (C++ libdqrobotics-interface-coppeliasim-zmq and the
-       `dqrobotics` Python bindings) has no rosdep key; it comes from the DQ
-       Robotics PPA and PyPI (see
-       https://github.com/marinholab/docker_recipes). -->
+  <!-- The `dqrobotics` Python bindings have no rosdep key; they come from PyPI
+       (see https://github.com/marinholab/docker_recipes). -->
 
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>

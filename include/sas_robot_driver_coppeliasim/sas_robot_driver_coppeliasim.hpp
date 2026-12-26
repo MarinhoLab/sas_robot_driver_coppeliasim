@@ -47,7 +47,7 @@ namespace sas
  */
 struct RobotDriverCoppeliaSimConfiguration
 {
-    int port;                                    ///< ZMQ port number.
+    int port{};                                  ///< ZMQ port number.
     std::string ip;                              ///< CoppeliaSim IP address.
     int timeout = 1000;                          ///< Connection timeout in milliseconds.
     std::vector<std::string> robot_joint_names;  ///< Names of the joints to control.
@@ -69,7 +69,7 @@ public:
     // Prevent copies as usually drivers have threads
     RobotDriverCoppeliaSim(const RobotDriverCoppeliaSim&) = delete;
     RobotDriverCoppeliaSim() = delete;
-    ~RobotDriverCoppeliaSim();
+    ~RobotDriverCoppeliaSim() override;
 
     /**
      * @brief Constructs the driver.
