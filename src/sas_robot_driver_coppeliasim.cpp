@@ -35,7 +35,9 @@
 namespace sas
 {
 
+// The signature stays as it is, so that programs built with earlier versions still find it.
 RobotDriverCoppeliaSim::RobotDriverCoppeliaSim(
+    // NOLINTNEXTLINE(modernize-pass-by-value)
     const RobotDriverCoppeliaSimConfiguration& configuration,
     const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler)
     : RobotDriver(shutdown_signaler), configuration_(configuration)
@@ -58,7 +60,7 @@ RobotDriverCoppeliaSim::RobotDriverCoppeliaSim(
     csi_ = std::make_shared<DQ_CoppeliaSimInterfaceZMQ>();
 }
 
-RobotDriverCoppeliaSim::~RobotDriverCoppeliaSim() {}
+RobotDriverCoppeliaSim::~RobotDriverCoppeliaSim() = default;
 
 /**
  * @brief Returns current joint positions in radians.
